@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>大坪頂橘子早午餐 - 線上點餐</title>
+    <style>
+        :root {
+            --primary-color: #ff9800; /* 橘子色 */
+            --secondary-color: #fff3e0;
+            --text-color: #333;
+            --price-color: #e53935;
+            --btn-color: #ffb74d;
+        }
+        body {
+            font-family: "Microsoft JhengHei", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9f9f9;
+            color: var(--text-color);
+            padding-bottom: 80px; /* 預留底部購物車空間 */
+        }
+        /* Header */
+        header {
+            background: linear-gradient(to bottom right, var(--primary-color), #f57c00);
+            color: white;
+            padding: 20px 20px 25px; /* 調整內距 */
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+        /* Logo Style */
+        .logo-img {
+            width: 110px; /* 設定合適的寬度 */
+            height: auto;
+            margin-bottom: 10px; /* 與標題保持距離 */
+            border-radius: 15px; /* 加上圓角 */
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15); /* 加上陰影增加立體感 */
+            background-color: #fff; /* 確保透明背景圖片在深色底上清晰 */
+            padding: 5px;
+        }
+        header h1 { margin: 0; font-size: 1.8em; letter-spacing: 1px; }
+        header p { margin: 10px 0 0; font-size: 0.95em; opacity: 0.9; }
+        
+        /* Container */
+        .container {
+            max-width: 800px;
+            margin: 20px auto;
+            padding: 0 15px;
+        }
+
+        /* Section & Images */
+        .menu-section {
+            background: white;
+            border-radius: 15px;
+            overflow: hidden;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.08);
+            border: 1px solid #eee;
+        }
+        .category-img {
+            width: 100%;
+            height: 160px;
+            object-fit: cover;
+        }
+        .section-content {
+            padding: 20px;
+        }
+        .section-title {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 12px;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+        }
+        
+        /* Menu Items & Controls */
+        .menu-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .menu-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px dotted #eee;
+        }
+        .menu-item:last-child { border-bottom: none; }
+        .item-info {
+            flex-grow: 1;
+        }
+        .item-name { font-weight: 500; font-size: 1.05em; display: block; margin-bottom: 5px;}
+        .item-price { color: var(--price-color); font-weight: bold; }
+        
+        /* Quantity Controls */
+        .item-controls {
+            display: flex;
+            align-items: center;
+            background-color: #eee;
+            border-radius: 20px;
+            padding: 2px;
+        }
+        .btn-qty {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 50%;
+            background-color: white;
+            color: var(--text-color);
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: background-color 0.2s;
+            display: flex; /* 確保符號置中 */
+            justify-content: center;
+            align-items: center;
+        }
+        .btn-qty:active { background-color: var(--btn-color); color: white; }
+        .qty-display {
+            width: 35px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 1.1em;
+        }
+
+        /* Note Box */
+        .note-box {
+            background-color: var(--secondary-color);
+            padding: 12px;
+            border-radius: 8px;
+            font-size: 0.9em;
+            margin-bottom: 15px;
+            color: #e65100;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        /* Footer buttons */
+        .header-buttons { margin-top: 15px; }
+        .btn-call {
+            display: inline-block;
+            background-color: white;
+            color: var(--primary-color);
+            padding: 8px 20px;
+            border-radius: 25px;
+            text-decoration: none;
+            font-weight: bold;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        /* Floating Cart Bar */
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: white;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.1);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            box-sizing: border-box;
+        }
+        .total-price-info {
+            font-size: 1.1em;
+        }
+        .total-price {
+            color: var(--price-color);
+            font-weight: 900;
+            font-size: 1.3em;
+        }
+        .btn-checkout {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 10px rgba(255, 152, 0, 0.3);
+        }
+        .btn-checkout:active { background-color: #e65100; }
+
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="image_0.png" alt="大坪頂橘子早午餐 Logo" class="logo-img">
+    <h1>🍊 大坪頂橘子早午餐</h1> 
+    <p>南投縣埔里鎮合成里西安路三段236號</p>
+    <div class="header-buttons">
+        <a href="tel:0492931759" class="btn-call">📞 訂購電話: 049-2931759</a> 
+    </div>
+</header>
+
+<div class="container">
+
+    <div class="note-box">
+        📢 <b>小提醒：</b> #加賴不加價，依照文件所有內容。
+    </div>
+
+    <div class="menu-section" id="toast">
+        <img src="https://images.unsplash.com/photo-1484723091739-30a097e8f929?q=80&w=1000&auto=format&fit=crop" alt="吐司系列" class="category-img">
+        <div class="section-content">
+            <div class="section-title">🥪 吐司系列 (Toast)</div>
+            <div class="note-box">需切邊請提前告知！</div>
+            <div class="menu-list" id="toast-list">
+                </div>
+        </div>
+    </div>
+
+    <div class="menu-section" id="burger">
+        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?q=80&w=1000&auto=format&fit=crop" alt="漢堡系列" class="category-img">
+        <div class="section-content">
+            <div class="section-title">🍔 漢堡系列 (Burger)</div>
+            <div class="menu-list" id="burger-list">
+               </div>
+        </div>
+    </div>
+
+    <div class="menu-section" id="pancake">
+        <img src="https://images.unsplash.com/photo-1639638962666-f80134a19602?q=80&w=1000&auto=format&fit=crop" alt="古早味蛋餅" class="category-img">
+        <div class="section-content">
+            <div class="section-title">🍳 古早味蛋餅 (Egg Pancake)</div>
+            <div class="note-box">#加吉司 +$10</div>
+            <div class="menu-list" id="pancake-list">
+                 </div>
+        </div>
+    </div>
+
+    <div class="menu-section" id="noodles">
+        <img src="https://images.unsplash.com/photo-1585122590952-92318317826f?q=80&w=1000&auto=format&fit=crop" alt="麵類湯類" class="category-img">
+        <div class="section-content">
+            <div class="section-title">🍜 麵類/湯類 (Noodles/Soup)</div>
+            <div class="note-box">加滷蛋或荷包蛋 +$15</div>
+            <div class="menu-list" id="noodles-list">
+                 </div>
+        </div>
+    </div>
+
+    <div class="menu-section" id="drinks">
+        <img src="https://images.unsplash.com/photo-1527661591475-527312dd65f5?q=80&w=1000&auto=format&fit=crop" alt="飲料" class="category-img">
+        <div class="section-content">
+            <div class="section-title">🥤 飲料 (Drinks)</div>
+            <div class="menu-list" id="drinks-list">
+                 </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="cart-bar">
+    <div class="total-price-info">總計: <span class="total-price" id="grand-total">$0</span></div>
+    <button class="btn-checkout" onclick="checkout()">準備結帳</button>
+</div>
+
+
+<script>
+    // 菜單資料定義 (為了方便計算，飲料大小杯拆開)
+    const menuData = {
+        "toast-list": [
+            { name: "果醬吐司 (巧克力/奶酥/花生/草莓)", price: 20 },
+            { name: "厚片 (巧克力/花生/奶酥/草莓)", price: 30 },
+            { name: "夾蛋吐司", price: 25 },
+            { name: "火腿蛋吐司", price: 35 },
+            { name: "培根蛋吐司", price: 35 },
+            { name: "肉鬆蛋吐司", price: 40 },
+            { name: "麥香雞蛋吐司", price: 45 },
+            { name: "招牌里肌肉蛋吐司", price: 50 },
+            { name: "燻雞蛋吐司", price: 50 },
+            { name: "蔥蛋吉司火腿吐司", price: 50 },
+            { name: "牛肉吉司蛋吐司", price: 55 },
+            { name: "卡啦蛋吐司 (原/辣)", price: 60 }
+        ],
+        "burger-list": [
+            { name: "果醬漢堡 (巧克力/奶酥/花生)", price: 35 },
+            { name: "夾蛋漢堡", price: 35 },
+            { name: "肉鬆蛋漢堡", price: 45 },
+            { name: "火腿蛋漢堡", price: 45 },
+            { name: "培根蛋漢堡", price: 45 },
+            { name: "麥香雞蛋漢堡", price: 50 },
+            { name: "蔥蛋火腿漢堡", price: 55 },
+            { name: "招牌里肌肉漢堡", price: 60 },
+            { name: "燻雞蛋漢堡", price: 60 },
+            { name: "牛肉吉司蛋漢堡", price: 60 },
+            { name: "檸檬雞柳蛋漢堡", price: 65 },
+            { name: "卡啦蛋漢堡 (原/辣)", price: 65 }
+        ],
+        "pancake-list": [
+            { name: "原味蛋餅", price: 25 },
+            { name: "九層塔蛋餅", price: 30 },
+            { name: "蔬菜蛋餅", price: 30 },
+            { name: "玉米蛋餅", price: 35 },
+            { name: "吉司蛋餅", price: 35 },
+            { name: "火腿蛋餅", price: 35 },
+            { name: "培根蛋餅", price: 35 },
+            { name: "肉鬆蛋餅", price: 40 },
+            { name: "熱狗蛋餅", price: 40 },
+            { name: "麥香雞蛋餅", price: 40 },
+            { name: "燻雞蛋餅", price: 45 },
+            { name: "雞柳蛋餅", price: 50 },
+            { name: "里肌肉蛋餅", price: 50 },
+            { name: "卡啦蛋餅 (原/辣)", price: 65 }
+        ],
+        "noodles-list": [
+            { name: "招牌炒麵(小)", price: 40 },
+            { name: "米粉(乾)(小)", price: 40 },
+            { name: "米粉(湯)(小)", price: 40 },
+            { name: "陽春麵(乾)(小)", price: 40 },
+            { name: "切仔麵(湯)(小)", price: 40 },
+            { name: "陽春麵(湯)(小)", price: 40 },
+            { name: "切仔麵(乾)(小)", price: 40 },
+            { name: "黑胡椒鐵板麵", price: 45 },
+            { name: "餛飩麵(乾/湯)", price: 65 }
+        ],
+        "drinks-list": [
+            // 飲料拆分大小杯以利計算
+            { name: "紅茶(小)", price: 10 },
+            { name: "紅茶(大)", price: 15 },
+            { name: "鮮奶茶(小)", price: 20 },
+            { name: "鮮奶茶(大)", price: 30 },
+            { name: "豆漿(小)", price: 20 },
+            { name: "豆漿(大)", price: 25 },
+            { name: "芝麻豆漿(小)", price: 20 },
+            { name: "芝麻豆漿(大)", price: 25 },
+            { name: "柳橙汁(小)", price: 20 },
+            { name: "柳橙汁(大)", price: 25 },
+            { name: "研磨咖啡(小)", price: 25 },
+            { name: "研磨咖啡(大)", price: 35 }
+        ]
+    };
+
+    // 購物車狀態
+    let cart = {};
+
+    // 初始化頁面
+    function initMenu() {
+        for (const [listId, items] of Object.entries(menuData)) {
+            const listContainer = document.getElementById(listId);
+            items.forEach(item => {
+                const itemId = item.name.replace(/\s|\/|\(|\)/g, '_'); // 建立簡易ID
+                cart[itemId] = { ...item, quantity: 0 }; // 初始化購物車
+
+                const itemHtml = `
+                    <div class="menu-item">
+                        <div class="item-info">
+                            <span class="item-name">${item.name}</span>
+                            <span class="item-price">$${item.price}</span>
+                        </div>
+                        <div class="item-controls">
+                            <button class="btn-qty" onclick="updateQuantity('${itemId}', -1)">-</button>
+                            <span class="qty-display" id="qty-${itemId}">0</span>
+                            <button class="btn-qty" onclick="updateQuantity('${itemId}', 1)">+</button>
+                        </div>
+                    </div>
+                `;
+                listContainer.insertAdjacentHTML('beforeend', itemHtml);
+            });
+        }
+    }
+
+    // 更新數量與總價
+    function updateQuantity(itemId, change) {
+        if (cart[itemId].quantity + change >= 0) {
+            cart[itemId].quantity += change;
+            document.getElementById(`qty-${itemId}`).textContent = cart[itemId].quantity;
+            calculateTotal();
+        }
+    }
+
+    // 計算總金額
+    function calculateTotal() {
+        let total = 0;
+        for (const itemId in cart) {
+            total += cart[itemId].price * cart[itemId].quantity;
+        }
+        document.getElementById('grand-total').textContent = `$${total}`;
+    }
+
+    // 結帳功能 (模擬)
+    function checkout() {
+        let orderSummary = "🍊 大坪頂橘子早午餐 - 訂單摘要：\n\n";
+        let hasItems = false;
+        let total = 0;
+
+        for (const itemId in cart) {
+            if (cart[itemId].quantity > 0) {
+                const itemTotal = cart[itemId].price * cart[itemId].quantity;
+                orderSummary += `- ${cart[itemId].name} x ${cart[itemId].quantity} = $${itemTotal}\n`;
+                total += itemTotal;
+                hasItems = true;
+            }
+        }
+
+        if (!hasItems) {
+            alert("您的購物車是空的喔！請先選擇餐點。");
+            return;
+        }
+
+        orderSummary += `\n----------------\n總計金額：$${total}\n\n(此為模擬訂單，請確認內容後傳送給店家)`;
+        
+        // 在真實應用中，這裡會將 orderSummary 傳送到後端或 LINE API
+        // 這裡使用 alert 彈窗示範
+        alert(orderSummary);
+    }
+
+    // 啟動初始化
+    initMenu();
+
+</script>
+
+</body>
+</html>
